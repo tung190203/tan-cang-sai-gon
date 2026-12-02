@@ -2,6 +2,50 @@
 
 All notable changes to `dropbox-api` will be documented in this file
 
+## 1.24.1 - 2026-06-15
+
+### What's Changed
+
+* Bump ramsey/composer-install from 3 to 4 by @dependabot[bot] in https://github.com/spatie/dropbox-api/pull/154
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/dropbox-api/pull/155
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/dropbox-api/pull/156
+* Allow starting upload sessions with empty content by @meistertigran in https://github.com/spatie/dropbox-api/pull/157
+
+### New Contributors
+
+* @meistertigran made their first contribution in https://github.com/spatie/dropbox-api/pull/157
+
+**Full Changelog**: https://github.com/spatie/dropbox-api/compare/1.24.0...1.24.1
+
+## 1.24.0 - 2026-02-22
+
+### What's Changed
+
+- Upgrade to Pest 4 / PHPUnit 12
+- Add PHP 8.3, 8.4 and 8.5 to CI matrix
+- Remove deprecated PHPUnit APIs (getMockBuilder, coverage XML config)
+- Analyze only src with PHPStan (remove test analysis)
+
+## 1.23.0 - 2025-01-06
+
+### What's Changed
+
+* Run tests using Pest by @jmsche in https://github.com/spatie/dropbox-api/pull/124
+* Bump dependabot/fetch-metadata from 1.5.1 to 1.6.0 by @dependabot in https://github.com/spatie/dropbox-api/pull/125
+* Bump actions/checkout from 2 to 4 by @dependabot in https://github.com/spatie/dropbox-api/pull/126
+* Bump aglipanci/laravel-pint-action from 2.3.0 to 2.3.1 by @dependabot in https://github.com/spatie/dropbox-api/pull/129
+* Bump stefanzweifel/git-auto-commit-action from 4 to 5 by @dependabot in https://github.com/spatie/dropbox-api/pull/128
+* Bump ramsey/composer-install from 2 to 3 by @dependabot in https://github.com/spatie/dropbox-api/pull/131
+* Bump aglipanci/laravel-pint-action from 2.3.1 to 2.4 by @dependabot in https://github.com/spatie/dropbox-api/pull/133
+* Bump dependabot/fetch-metadata from 1.6.0 to 2.2.0 by @dependabot in https://github.com/spatie/dropbox-api/pull/136
+* PHP 8.4 deprecations by @simoheinonen in https://github.com/spatie/dropbox-api/pull/138
+
+### New Contributors
+
+* @simoheinonen made their first contribution in https://github.com/spatie/dropbox-api/pull/138
+
+**Full Changelog**: https://github.com/spatie/dropbox-api/compare/1.22.0...1.23.0
+
 ## 1.22.0 - 2023-06-08
 
 ### What's Changed

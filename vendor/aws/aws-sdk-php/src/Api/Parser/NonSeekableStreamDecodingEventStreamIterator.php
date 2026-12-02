@@ -50,7 +50,21 @@ class NonSeekableStreamDecodingEventStreamIterator extends DecodingEventStreamIt
             )
         );
         $calculatedCrc = hash_final($this->hashContext, true);
-        $messageCrc = $this->stream->read(4);
+        $messageCrc = '';
+        while (
+            strlen($messageCrc) < self::BYTES_TRAILING
+            && !$this->stream->eof()
+        ) {
+            $chunk = $this->stream->read(
+                self::BYTES_TRAILING - strlen($messageCrc)
+            );
+            if ($chunk === '') {
+                break;
+            }
+
+            $messageCrc .= $chunk;
+        }
+
         if ($calculatedCrc !== $messageCrc) {
             throw new ParserException('Message checksum mismatch.');
         }
@@ -64,10 +78,21 @@ class NonSeekableStreamDecodingEventStreamIterator extends DecodingEventStreamIt
         while (!empty($this->tempBuffer) && $num > 0) {
             $byte = array_shift($this->tempBuffer);
             $bytes .= $byte;
-            $num = $num - 1;
+            $num -= 1;
         }
 
-        $bytes = $bytes . $this->stream->read($num);
+        // Loop until we've read the expected number of bytes
+        while ($num > 0 && !$this->stream->eof()) {
+            $chunk = $this->stream->read($num);
+            $chunkLen = strlen($chunk);
+            $bytes .= $chunk;
+            $num -= $chunkLen;
+
+            if ($chunkLen === 0) {
+                break; // Prevent infinite loop on unexpected EOF
+            }
+        }
+
         hash_update($this->hashContext, $bytes);
 
         return $bytes;
@@ -78,13 +103,25 @@ class NonSeekableStreamDecodingEventStreamIterator extends DecodingEventStreamIt
     #[\ReturnTypeWillChange]
     public function rewind()
     {
+        $byte = $this->stream->read(1);
+        if ($byte === '' && $this->stream->eof()) {
+            $this->currentEvent = null;
+            return;
+        }
+
+        if ($byte !== '') {
+            $this->tempBuffer[] = $byte;
+        }
+
         $this->currentEvent = $this->parseEvent();
     }
 
     public function next()
     {
         $this->tempBuffer[] = $this->stream->read(1);
-        if ($this->valid()) {
+        if ($this->stream->eof()) {
+            $this->currentEvent = null;
+        } else {
             $this->key++;
             $this->currentEvent = $this->parseEvent();
         }
@@ -96,6 +133,6 @@ class NonSeekableStreamDecodingEventStreamIterator extends DecodingEventStreamIt
     #[\ReturnTypeWillChange]
     public function valid()
     {
-        return !$this->stream->eof();
+        return $this->currentEvent !== null;
     }
 }

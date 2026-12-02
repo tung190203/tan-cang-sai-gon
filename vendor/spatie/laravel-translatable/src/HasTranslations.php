@@ -7,12 +7,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use ReflectionClass;
+use Spatie\Translatable\Attributes\Translatable as TranslatableAttribute;
 use Spatie\Translatable\Events\TranslationHasBeenSetEvent;
 use Spatie\Translatable\Exceptions\AttributeIsNotTranslatable;
 
 trait HasTranslations
 {
     protected ?string $translationLocale = null;
+
+    protected static array $translatableAttributesCache = [];
 
     public function initializeHasTranslations(): void
     {
@@ -85,7 +89,7 @@ trait HasTranslations
 
         $translatableConfig = app(Translatable::class);
 
-        if (is_null(self::getAttributeFromArray($baseKey))) {
+        if (is_null($this->getAttributeFromArray($baseKey))) {
             $translation = null;
         } else {
             $translation = isset($translations[$normalizedLocale]) ? $translations[$normalizedLocale] : null;
@@ -346,9 +350,37 @@ trait HasTranslations
 
     public function getTranslatableAttributes(): array
     {
-        return is_array($this->translatable)
+        $attributes = is_array($this->translatable ?? null)
             ? $this->translatable
             : [];
+
+        return array_values(array_unique(
+            array_merge($attributes, $this->getTranslatableColumnsFromAttribute()),
+        ));
+    }
+
+    protected function getTranslatableColumnsFromAttribute(): array
+    {
+        return static::$translatableAttributesCache[static::class] ??= $this->resolveTranslatableColumnsFromAttribute();
+    }
+
+    protected function resolveTranslatableColumnsFromAttribute(): array
+    {
+        try {
+            $reflection = new ReflectionClass($this);
+
+            do {
+                $attributes = $reflection->getAttributes(TranslatableAttribute::class);
+
+                if (count($attributes) > 0) {
+                    return $attributes[0]->newInstance()->columns;
+                }
+            } while ($reflection = $reflection->getParentClass());
+        } catch (Exception) {
+            //
+        }
+
+        return [];
     }
 
     public function translations(): Attribute
@@ -364,11 +396,11 @@ trait HasTranslations
 
     public function locales(): array
     {
-        return array_unique(
+        return array_values(array_unique(
             array_reduce($this->getTranslatableAttributes(), function ($result, $item) {
                 return array_merge($result, $this->getTranslatedLocales($item));
             }, [])
-        );
+        ));
     }
 
     public function scopeWhereLocale(Builder $query, string $column, string $locale): void
@@ -395,6 +427,33 @@ trait HasTranslations
         $query->where(function (Builder $query) use ($column, $locales, $value, $operand) {
             foreach ($locales as $locale) {
                 $query->orWhere("{$column}->{$locale}", $operand, $value);
+            }
+        });
+    }
+
+    public function scopeWhereTranslationLike(Builder $query, string|array $columns, string $search, ?array $locales = null): void
+    {
+        $locales ??= app(Translatable::class)->locales ?: [$this->getLocale()];
+
+        if ($columns === [] || $locales === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $search = '%'.$search.'%';
+
+        $query->where(function (Builder $query) use ($columns, $locales, $search) {
+            foreach ((array) $columns as $column) {
+                foreach ($locales as $locale) {
+                    $query->orWhere(function (Builder $query) use ($column, $locale, $search) {
+                        $selector = "{$column}->{$locale}";
+                        $path = $query->getGrammar()->wrap($selector);
+
+                        $query->whereNotNull($selector)
+                            ->whereRaw("lower({$path}) like lower(?)", [$search]);
+                    });
+                }
             }
         });
     }

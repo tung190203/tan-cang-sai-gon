@@ -1,11 +1,39 @@
-# A trait to make Eloquent models translatable
+<div align="left">
+    <a href="https://spatie.be/open-source?utm_source=github&utm_medium=banner&utm_campaign=laravel-translatable">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://spatie.be/packages/header/laravel-translatable/html/dark.webp">
+        <img alt="Logo for laravel-translatable" src="https://spatie.be/packages/header/laravel-translatable/html/light.webp">
+      </picture>
+    </a>
+
+<h1>A trait to make Eloquent models translatable</h1>
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spatie/laravel-translatable.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-translatable)
 [![MIT Licensed](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/spatie/laravel-translatable/run-tests.yml)
+![GitHub Workflow Status](https://github.com/spatie/laravel-translatable/actions/workflows/run-tests.yml/badge.svg)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/laravel-translatable.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-translatable)
+    
+</div>
 
 This package contains a trait `HasTranslations` to make Eloquent models translatable. Translations are stored as json. There is no extra table needed to hold them.
+
+```php
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Translatable\Attributes\Translatable;
+use Spatie\Translatable\HasTranslations;
+
+#[Translatable('name', 'description')]
+class NewsItem extends Model
+{
+    use HasTranslations;
+
+    // ...
+}
+```
+
+The attribute accepts a variadic list of column names, so you can pass as many as you need.
+
+Alternatively, you can declare the translatable attributes via a public `$translatable` property:
 
 ```php
 use Illuminate\Database\Eloquent\Model;
@@ -14,12 +42,12 @@ use Spatie\Translatable\HasTranslations;
 class NewsItem extends Model
 {
     use HasTranslations;
-    
-    public $translatable = ['name']; // translatable attributes
 
-    // ...
+    public $translatable = ['name'];
 }
 ```
+
+When both the property and the attribute are present, their values are merged and deduplicated.
 
 After the trait is applied on the model you can do these things:
 
@@ -74,6 +102,24 @@ NewsItem::query()->whereJsonContainsLocale('name', 'en', 'Name in%', 'like')->ge
 NewsItem::query()->whereJsonContainsLocales('name', ['en', 'nl'], 'Name in%', 'like')->get();
 ```
 
+To search translated values case-insensitively, use `whereTranslationLike`. It matches a partial value in one or more columns across the given locales:
+
+```php
+// Returns all news items with `news` in the English or Dutch name or body
+NewsItem::query()->whereTranslationLike(['name', 'body'], 'news', ['en', 'nl'])->get();
+```
+
+When no locales are passed, the locales set via `Translatable::locales()` are used, falling back to the current locale:
+
+```php
+// in a service provider
+Translatable::locales(['en', 'nl']);
+
+NewsItem::query()->whereTranslationLike('name', 'news')->get();
+```
+
+Explicit empty columns or locales arrays match no records. Unicode case conversion depends on the database; SQLite's built-in case conversion is ASCII-only. `%` and `_` in the search value remain SQL wildcards. See the [querying translations documentation](https://spatie.be/docs/laravel-translatable/v6/basic-usage/querying-translations) for details.
+
 ## Support us
 
 [<img src="https://github-ads.s3.eu-central-1.amazonaws.com/laravel-translatable.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/laravel-translatable)
@@ -115,6 +161,10 @@ We publish all received postcards [on our company website](https://spatie.be/en/
 - [All Contributors](../../contributors)
 
 We got the idea to store translations as json in a column from [Mohamed Said](https://github.com/themsaid). Parts of the readme of [his multilingual package](https://github.com/themsaid/laravel-multilingual) were used in this readme.
+
+## Alternatives
+
+- [DB-Fields-Translations](https://github.com/Afzaal565/DB-Fields-Translations)
 
 ## License
 

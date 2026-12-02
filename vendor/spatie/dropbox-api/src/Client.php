@@ -51,9 +51,9 @@ class Client
 
     /**
      * @param  string|array<string>|TokenProvider|null  $accessTokenOrAppCredentials
-     * @param  int  $maxChunkSize Set max chunk size per request (determines when to switch from "one shot upload" to upload session and defines chunk size for uploads via session).
-     * @param  int  $maxUploadChunkRetries How many times to retry an upload session start or append after RequestException.
-     * @param  ?string  $teamMemberId The team member ID to be specified for Dropbox business accounts
+     * @param  int  $maxChunkSize  Set max chunk size per request (determines when to switch from "one shot upload" to upload session and defines chunk size for uploads via session).
+     * @param  int  $maxUploadChunkRetries  How many times to retry an upload session start or append after RequestException.
+     * @param  ?string  $teamMemberId  The team member ID to be specified for Dropbox business accounts
      */
     public function __construct(
         string|array|TokenProvider|null $accessTokenOrAppCredentials = null,
@@ -435,10 +435,11 @@ class Client
         }
 
         $stream = $this->getStream($contents);
+        $size = $stream->getSize();
 
         $cursor = $this->uploadChunk(self::UPLOAD_SESSION_START, $stream, $chunkSize, null);
 
-        while (! $stream->eof()) {
+        while ($size === null ? ! $stream->eof() : $stream->tell() < $size) {
             $cursor = $this->uploadChunk(self::UPLOAD_SESSION_APPEND, $stream, $chunkSize, $cursor);
         }
 
@@ -495,7 +496,11 @@ class Client
         $arguments = compact('close');
 
         $response = json_decode(
-            $this->contentEndpointRequest('files/upload_session/start', $arguments, $contents)->getBody(),
+            $this->contentEndpointRequest(
+                'files/upload_session/start',
+                $arguments,
+                ($contents === '') ? null : $contents
+            )->getBody(),
             true
         );
 
@@ -594,7 +599,7 @@ class Client
      * @param  array<string, mixed>  $arguments
      * @param  string|resource|StreamInterface  $body
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function contentEndpointRequest(string $endpoint, array $arguments, mixed $body = '', bool $isRefreshed = false): ResponseInterface
     {
