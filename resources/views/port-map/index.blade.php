@@ -180,7 +180,7 @@
         <sc-if value="{{card.pinned}}" hint-placeholder-val="{{true}}">
           <div class="tc-card-actions">
             <a class="tc-btn-primary" href="#">{{t.introBtn}}</a>
-            <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour" href="#"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
+            <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
             <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon">{{t.comingSoon}}</span></sc-if>
           </div>
         </sc-if>
@@ -302,7 +302,7 @@
       </ul>
       <div class="tc-mcard-actions">
         <a class="tc-btn-primary tc-mbtn-primary" href="#">{{t.introBtn}}</a>
-        <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour tc-mbtn-tour" href="#"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
+        <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour tc-mbtn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
         <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon tc-mbtn-soon">{{t.comingSoon}}</span></sc-if>
       </div>
     </aside>

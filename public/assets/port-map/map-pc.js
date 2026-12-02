@@ -146,7 +146,7 @@
         : (p.hq
           ? (isEn ? [{ k: 'Address', v: '[HQ Address – provided by SNP]' }, { k: 'Contact', v: '[Phone, email – provided by SNP]' }] : [{ k: 'Địa chỉ', v: '[Địa chỉ trụ sở – do TCT cung cấp]' }, { k: 'Liên hệ', v: '[Điện thoại, email – do TCT cung cấp]' }])
           : (isEn ? [{ k: 'Location', v: '[Port Address – provided by SNP]' }, { k: 'Area', v: '[… ha – provided by SNP]' }, { k: 'Capacity', v: '[… TEU/year – provided by SNP]' }] : [{ k: 'Vị trí', v: '[Địa chỉ cảng – do TCT cung cấp]' }, { k: 'Diện tích', v: '[… ha – do TCT cung cấp]' }, { k: 'Năng lực', v: '[… TEU/năm – do TCT cung cấp]' }]));
-      card = { show: true, pinned, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour && !p.hq,
+      card = { show: true, pinned, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour && !p.hq, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
         style: 'position:absolute;left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;z-index:10;width:300px;background:#FFFFFF;color:#12304D;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px rgba(0,16,38,0.45);' };
     }
 
