@@ -177,13 +177,11 @@
             <li class="tc-card-row"><span class="tc-card-row-k">{{r.k}}</span><strong class="tc-card-row-v">{{r.v}}</strong></li>
           </sc-for>
         </ul>
-        <sc-if value="{{card.pinned}}" hint-placeholder-val="{{true}}">
-          <div class="tc-card-actions">
-            <a class="tc-btn-primary" href="#">{{t.introBtn}}</a>
-            <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
-            <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon">{{t.comingSoon}}</span></sc-if>
-          </div>
-        </sc-if>
+        <div class="tc-card-actions">
+          <a class="tc-btn-primary" href="#">{{t.introBtn}}</a>
+          <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
+          <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon">{{t.comingSoon}}</span></sc-if>
+        </div>
       </div>
     </aside>
   </sc-if>

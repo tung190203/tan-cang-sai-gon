@@ -137,7 +137,7 @@
     if (act && byId[act] && !clusterMode) {
       const p = byId[act], pinned = act === s.sel;
       const lxp = spx(p.lx), lyp = spy(p.ly), w = Math.max(96, p.short.length * 7.6 + 50);
-      const cardH = pinned ? 396 : 318;
+      const cardH = 396;
       let left = p.side === 'w' ? lxp - w - 22 - 300 : CW - 88 - 300;
       left = Math.max(16, Math.min(CW - 388, left));
       const top = Math.max(96, Math.min(CH - 24 - cardH, lyp - 130));
@@ -146,7 +146,7 @@
         : (p.hq
           ? (isEn ? [{ k: 'Address', v: '[HQ Address – provided by SNP]' }, { k: 'Contact', v: '[Phone, email – provided by SNP]' }] : [{ k: 'Địa chỉ', v: '[Địa chỉ trụ sở – do TCT cung cấp]' }, { k: 'Liên hệ', v: '[Điện thoại, email – do TCT cung cấp]' }])
           : (isEn ? [{ k: 'Location', v: '[Port Address – provided by SNP]' }, { k: 'Area', v: '[… ha – provided by SNP]' }, { k: 'Capacity', v: '[… TEU/year – provided by SNP]' }] : [{ k: 'Vị trí', v: '[Địa chỉ cảng – do TCT cung cấp]' }, { k: 'Diện tích', v: '[… ha – do TCT cung cấp]' }, { k: 'Năng lực', v: '[… TEU/năm – do TCT cung cấp]' }]));
-      card = { show: true, pinned, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour && !p.hq, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
+      card = { show: true, pinned, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
         style: 'position:absolute;left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;z-index:10;width:300px;background:#FFFFFF;color:#12304D;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px rgba(0,16,38,0.45);' };
     }
 
