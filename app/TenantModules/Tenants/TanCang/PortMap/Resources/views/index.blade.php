@@ -43,9 +43,16 @@
                     </a>
                 </li>
             </ul>
-            <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary my-1">
-                <i class="fas fa-external-link-alt mr-1"></i> Xem Frontend
-            </a>
+            <div class="d-flex align-items-center my-1">
+                @if ($canUpdate)
+                    <a href="{{ route('tenant.tan_cang.port_map.ports.create') }}" class="btn btn-sm btn-success mr-2">
+                        <i class="fas fa-plus mr-1"></i> Thêm marker mới
+                    </a>
+                @endif
+                <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-external-link-alt mr-1"></i> Xem Frontend
+                </a>
+            </div>
         </div>
 
         <div class="card-body">
@@ -130,12 +137,12 @@
                             <tr>
                                 <th style="width: 110px;">Mã</th>
                                 <th>Tên cơ sở / Cảng</th>
-                                <th style="width: 140px;">Tên ngắn</th>
-                                <th style="width: 110px;">Khu vực</th>
-                                <th style="width: 110px;" class="text-center">VR Tour</th>
-                                <th style="width: 120px;" class="text-center">Số dòng popup</th>
-                                <th style="width: 110px;" class="text-center">Trạng thái</th>
-                                <th style="width: 160px;" class="text-right">Thao tác</th>
+                                <th style="width: 130px;">Tên ngắn</th>
+                                <th style="width: 105px;">Khu vực</th>
+                                <th style="width: 145px;">Tọa độ (Lat, Lng)</th>
+                                <th style="width: 90px;" class="text-center">VR Tour</th>
+                                <th style="width: 95px;" class="text-center">Trạng thái</th>
+                                <th style="width: 195px;" class="text-right">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -147,9 +154,19 @@
                                         @if ($port->is_hq)
                                             <span class="badge badge-warning ml-1">Trụ sở chính</span>
                                         @endif
+                                        @if (is_array($port->facilities) && count($port->facilities) > 1)
+                                            <span class="badge badge-primary ml-1">{{ count($port->facilities) }} cơ sở</span>
+                                        @endif
                                     </td>
                                     <td>{{ $port->short_name }}</td>
                                     <td>{{ $regionLabels[$port->region] ?? $port->region }}</td>
+                                    <td>
+                                        @if ($port->lat !== null && $port->lng !== null)
+                                            <small class="text-monospace">{{ number_format($port->lat, 4) }}, {{ number_format($port->lng, 4) }}</small>
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
                                         @if ($port->has_tour)
                                             <span class="badge badge-info">Có</span>
@@ -157,7 +174,6 @@
                                             <span class="badge badge-secondary">Không</span>
                                         @endif
                                     </td>
-                                    <td class="text-center">{{ is_array($port->popup_rows) ? count($port->popup_rows) : 0 }}</td>
                                     <td class="text-center">
                                         @if ($port->is_active)
                                             <span class="badge badge-success">Đang bật</span>
@@ -165,15 +181,22 @@
                                             <span class="badge badge-danger">Đang ẩn</span>
                                         @endif
                                     </td>
-                                    <td class="text-right">
+                                    <td class="text-right text-nowrap">
                                         @if ($canUpdate)
                                             <a href="{{ route('tenant.tan_cang.port_map.ports.edit', $port) }}" class="btn btn-xs btn-primary">
-                                                <i class="fas fa-edit"></i> Sửa popup
+                                                <i class="fas fa-edit"></i> Sửa
                                             </a>
                                             <form method="POST" action="{{ route('tenant.tan_cang.port_map.ports.toggle', $port) }}" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-xs btn-{{ $port->is_active ? 'warning' : 'success' }}">
                                                     {{ $port->is_active ? 'Ẩn' : 'Bật' }}
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('tenant.tan_cang.port_map.ports.destroy', $port) }}" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa marker {{ addslashes($port->short_name) }} khỏi bản đồ?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-xs btn-danger" title="Xóa marker">
+                                                    <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
                                         @endif

@@ -19,7 +19,77 @@
     const VX0 = 8, VW0 = 672, H = 860; const CW = this.state.vw || 390, CH = this.state.vh || 844; const SCL = Math.min(CW / VW0, CH / H);
     const s = this.state, z = s.z;
     const WC = { x: TC.P(100, 0).x, y: -20 };
-    const SP = { quevo: [204.2, 146], haiphong: [238.4, 163.7], mientrung: [355.6, 522.1], camranh: [354.1, 614.8], catlai: [234.9, 673.6], tcit: [247.1, 686], caolanh: [178.8, 689], hq: [233.5, 672.6] };
+    const geo = {"quevo":{"x":204.2,"y":146},"haiphong":{"x":238.4,"y":163.7},"mientrung":{"x":355.6,"y":522.1},"camranh":{"x":354.1,"y":614.8},"catlai":{"x":234.9,"y":673.6},"tcit":{"x":247.1,"y":686},"caolanh":{"x":178.8,"y":689}};
+    const isEn = s.lang === 'en', isVi = !isEn;
+    const t = isEn ? {
+      langLabel: 'Language', listTab: 'Facility List', closeList: 'Close facility list',
+      statPortsLower: 'facilities', statToursLower: '360° tours',
+      introBtn: 'Port Overview', comingSoon: '360° Tour Coming Soon',
+      hqTag: 'Headquarters', hs: 'Hoang Sa Archipelago', ts: 'Truong Sa Archipelago', vn: '(Vietnam)', tourBadge: 'VIRTUAL TOUR'
+    } : {
+      langLabel: 'Ngôn ngữ', listTab: 'Danh sách cơ sở', closeList: 'Đóng danh sách cơ sở',
+      statPortsLower: 'cơ sở', statToursLower: 'tour 360°',
+      introBtn: 'Giới thiệu cảng', comingSoon: 'Tour 360° sắp ra mắt',
+      hqTag: 'Trụ sở chính', hs: 'Quần đảo Hoàng Sa', ts: 'Quần đảo Trường Sa', vn: '(Việt Nam)', tourBadge: 'THAM QUAN THỰC TẾ ẢO'
+    };
+    const regionNames = isEn ? { bac: 'North', trung: 'Central', nam: 'South' } : { bac: 'Miền Bắc', trung: 'Miền Trung', nam: 'Miền Nam' };
+    const hqp = TC.P(106.75, 10.79);
+    const defaultDefs = [
+      { id: 'hq', name: 'Trụ sở chính Tổng công ty Tân Cảng Sài Gòn', nameEn: 'Saigon Newport Corporation Headquarters', short: 'Trụ sở', region: 'nam', hq: true, x: hqp.x, y: hqp.y, ax: hqp.x - 46, ay: hqp.y - 92, side: 'e', img: IMG.main },
+      { id: 'quevo', name: 'ICD Tân Cảng – Quế Võ', nameEn: 'Tan Cang – Que Vo ICD', short: 'Quế Võ', region: 'bac', x: geo.quevo.x, y: geo.quevo.y, ax: 266, ay: 96, side: 'e', img: IMG.yard },
+      { id: 'haiphong', name: 'Cảng Container Quốc tế Tân Cảng – Hải Phòng (TC-HICT)', nameEn: 'Tan Cang – Hai Phong International Container Terminal (TC-HICT)', short: 'Hải Phòng', region: 'bac', x: geo.haiphong.x, y: geo.haiphong.y, ax: 306, ay: 172, side: 'e', img: IMG.cranes },
+      { id: 'mientrung', name: 'Cảng Tân Cảng – Miền Trung', nameEn: 'Tan Cang – Mien Trung Terminal', short: 'Miền Trung', region: 'trung', x: geo.mientrung.x, y: geo.mientrung.y, ax: 408, ay: 510, side: 'e', img: IMG.yard },
+      { id: 'camranh', name: 'Cảng Quốc tế Cam Ranh', nameEn: 'Cam Ranh International Port', short: 'Cam Ranh', region: 'trung', x: geo.camranh.x, y: geo.camranh.y, ax: 400, ay: 588, side: 'e', img: IMG.cranes },
+      { id: 'catlai', name: 'Cảng Tân Cảng – Cát Lái', nameEn: 'Tan Cang – Cat Lai Terminal', short: 'Cát Lái', region: 'nam', x: geo.catlai.x, y: geo.catlai.y, ax: 305, ay: 652, side: 'e', tour: true, img: IMG.main },
+      { id: 'tcit', name: 'Cảng Quốc tế Tân Cảng – Cái Mép (TCIT)', nameEn: 'Tan Cang – Cai Mep International Terminal (TCIT)', short: 'TCIT – Cái Mép', region: 'nam', x: geo.tcit.x, y: geo.tcit.y, ax: 318, ay: 726, side: 'e', tour: true, img: IMG.cranes },
+      { id: 'caolanh', name: 'Cảng Tân Cảng – Cao Lãnh', nameEn: 'Tan Cang – Cao Lanh Terminal', short: 'Cao Lãnh', region: 'nam', x: geo.caolanh.x, y: geo.caolanh.y, ax: 135, ay: 772, side: 'e', img: IMG.yard }
+    ];
+    const defaultById = {};
+    defaultDefs.forEach((d) => { defaultById[d.id] = d; });
+    const __pcfg = (window.__TANCANG_CONFIG__ && window.__TANCANG_CONFIG__.ports) || {};
+    const cfgKeys = Object.keys(__pcfg);
+    const keyMap = { 'Vị trí': 'Location', 'Địa chỉ': 'Address', 'Diện tích': 'Area', 'Năng lực': 'Capacity', 'Liên hệ': 'Contact' };
+    const buildFromCfg = (code, c) => {
+      if (!c || c.active === false) return null;
+      const def = defaultById[code] || null;
+      let px0 = def ? def.x : null, py0 = def ? def.y : null;
+      if (typeof c.lat === 'number' && typeof c.lng === 'number') {
+        const pt = TC.P(c.lng, c.lat);
+        px0 = pt.x; py0 = pt.y;
+      }
+      if (px0 == null || py0 == null) return null;
+      const side = c.labelSide || (def ? def.side : 'e');
+      const dx = (typeof c.labelDx === 'number') ? c.labelDx : (def ? (def.ax - def.x) : (side === 'w' ? -56 : 56));
+      const dy = (typeof c.labelDy === 'number') ? c.labelDy : (def ? (def.ay - def.y) : -10);
+      const viName = c.name || (def ? def.name : code);
+      const hasEnRows = isEn && Array.isArray(c.rowsEn) && c.rowsEn.length > 0;
+      const isPlaceholderRows = Array.isArray(c.rows) && c.rows.length > 0 && c.rows.every((r) => typeof r.v === 'string' && r.v.includes('do TCT cung cấp'));
+      const rows = hasEnRows
+        ? c.rowsEn
+        : (isEn && isPlaceholderRows ? null : (Array.isArray(c.rows) ? (isEn ? c.rows.map((r) => ({ k: keyMap[r.k] || r.k, v: r.v })) : c.rows) : null));
+      const facVi = Array.isArray(c.facilities) ? c.facilities.filter((f) => typeof f === 'string' && f.trim() !== '') : [];
+      const facEn = Array.isArray(c.facilitiesEn) ? c.facilitiesEn.filter((f) => typeof f === 'string' && f.trim() !== '') : [];
+      const facilities = isEn ? (facEn.length ? facEn : facVi) : facVi;
+      return {
+        id: code,
+        name: isEn ? ((c.nameEn && c.nameEn.trim()) ? c.nameEn.trim() : ((def && def.nameEn) || viName)) : viName,
+        short: (isEn && c.shortEn && c.shortEn.trim()) ? c.shortEn.trim() : (c.short || (def ? def.short : viName)),
+        region: c.region || (def ? def.region : 'nam'),
+        hq: typeof c.isHq === 'boolean' ? c.isHq : !!(def && def.hq),
+        tour: typeof c.hasTour === 'boolean' ? c.hasTour : !!(def && def.tour),
+        tourUrl: c.tourUrl || (def && def.tourUrl) || null,
+        img: c.img || (def ? def.img : IMG.main),
+        popupRows: rows,
+        facilities: facilities,
+        x: px0, y: py0, ax: px0 + dx, ay: py0 + dy, side: side,
+        sortOrder: typeof c.sortOrder === 'number' ? c.sortOrder : 0
+      };
+    };
+    const all = cfgKeys.length > 0
+      ? cfgKeys.map((code) => buildFromCfg(code, __pcfg[code])).filter(Boolean)
+      : defaultDefs.map((d) => Object.assign({}, d, { name: isEn ? (d.nameEn || d.name) : d.name }));
+    const SP = {};
+    all.forEach((p) => { SP[p.id] = [p.x, p.y]; });
     const cx0 = VX0 + VW0 / 2, cy0 = 405;
     const centerFor = (zz) => {
       if (zz >= 0.6 && zz < 1) return [cx0, cy0];
@@ -44,99 +114,85 @@
     const px = (v) => ((v - vx) / vw * 100) + '%', py = (v) => ((v - vy) / vh * 100) + '%';
     const spx = (v) => (v - vx) / vw * CW, spy = (v) => (v - vy) / vh * CH;
 
-    const geo = {"quevo":{"x":204.2,"y":146},"haiphong":{"x":238.4,"y":163.7},"mientrung":{"x":355.6,"y":522.1},"camranh":{"x":354.1,"y":614.8},"catlai":{"x":234.9,"y":673.6},"tcit":{"x":247.1,"y":686},"caolanh":{"x":178.8,"y":689}};
-    // IMG loaded from /assets/port-map/*.jpg
-    const isEn = s.lang === 'en', isVi = !isEn;
-    const t = isEn ? {
-      langLabel: 'Language', listTab: 'Facility List', closeList: 'Close facility list',
-      statPortsLower: 'facilities', statToursLower: '360° tours',
-      introBtn: 'Port Overview', comingSoon: '360° Tour Coming Soon',
-      hqTag: 'Headquarters', hs: 'Hoang Sa Archipelago', ts: 'Truong Sa Archipelago', vn: '(Vietnam)', tourBadge: 'VIRTUAL TOUR'
-    } : {
-      langLabel: 'Ngôn ngữ', listTab: 'Danh sách cơ sở', closeList: 'Đóng danh sách cơ sở',
-      statPortsLower: 'cơ sở', statToursLower: 'tour 360°',
-      introBtn: 'Giới thiệu cảng', comingSoon: 'Tour 360° sắp ra mắt',
-      hqTag: 'Trụ sở chính', hs: 'Quần đảo Hoàng Sa', ts: 'Quần đảo Trường Sa', vn: '(Việt Nam)', tourBadge: 'THAM QUAN THỰC TẾ ẢO'
-    };
-    const regionNames = isEn
-      ? { quevo: 'North', haiphong: 'North', mientrung: 'Central', camranh: 'Central', catlai: 'South', tcit: 'South', caolanh: 'South' }
-      : { quevo: 'Miền Bắc', haiphong: 'Miền Bắc', mientrung: 'Miền Trung', camranh: 'Miền Trung', catlai: 'Miền Nam', tcit: 'Miền Nam', caolanh: 'Miền Nam' };
-    const ports = [
-      { id: 'quevo', name: 'ICD Tân Cảng – Quế Võ', nameEn: 'Tan Cang – Que Vo ICD', short: 'Quế Võ', ax: 266, ay: 96, side: 'e', img: IMG.yard },
-      { id: 'haiphong', name: 'Cảng Container Quốc tế Tân Cảng – Hải Phòng (TC-HICT)', nameEn: 'Tan Cang – Hai Phong International Container Terminal (TC-HICT)', short: 'Hải Phòng', ax: 306, ay: 172, side: 'e', img: IMG.cranes },
-      { id: 'mientrung', name: 'Cảng Tân Cảng – Miền Trung', nameEn: 'Tan Cang – Mien Trung Terminal', short: 'Miền Trung', ax: 408, ay: 510, side: 'e', img: IMG.yard },
-      { id: 'camranh', name: 'Cảng Quốc tế Cam Ranh', nameEn: 'Cam Ranh International Port', short: 'Cam Ranh', ax: 400, ay: 588, side: 'e', img: IMG.cranes },
-      { id: 'catlai', name: 'Cảng Tân Cảng – Cát Lái', nameEn: 'Tan Cang – Cat Lai Terminal', short: 'Cát Lái', ax: 305, ay: 652, side: 'e', tour: true, img: IMG.main },
-      { id: 'tcit', name: 'Cảng Quốc tế Tân Cảng – Cái Mép (TCIT)', nameEn: 'Tan Cang – Cai Mep International Terminal (TCIT)', short: 'TCIT – Cái Mép', ax: 318, ay: 726, side: 'e', tour: true, img: IMG.cranes },
-      { id: 'caolanh', name: 'Cảng Tân Cảng – Cao Lãnh', nameEn: 'Tan Cang – Cao Lanh Terminal', short: 'Cao Lãnh', ax: 135, ay: 772, side: 'e', img: IMG.yard }
-    ];
-    ports.forEach((p) => { p.x = geo[p.id].x; p.y = geo[p.id].y; });
-    const hqp = TC.P(106.75, 10.79);
-    const hq = { id: 'hq', name: 'Trụ sở chính Tổng công ty Tân Cảng Sài Gòn', nameEn: 'Saigon Newport Corporation Headquarters', short: 'Trụ sở', hq: true, ax: hqp.x - 46, ay: hqp.y - 92, side: 'e', img: IMG.main, x: hqp.x, y: hqp.y };
     const off = 1;
     const clusterMode = z < 0.45, showLabels = z >= 1;
-    hq.mx = hq.x + off * (-8) / (SCL * z); hq.my = hq.y + off * (-10) / (SCL * z);
-    ports.forEach((p) => { p.mx = p.x; p.my = p.y; });
-    const __pcfg = (window.__TANCANG_CONFIG__ && window.__TANCANG_CONFIG__.ports) || {};
-    const applyPortCfg = (p) => {
-      const c = __pcfg[p.id];
-      const baseName = isEn ? (p.nameEn || p.name) : p.name;
-      if (!c) return Object.assign(p, { name: baseName });
-      if (c.active === false) return null;
-      const viName = c.name || p.name;
-      const hasEnRows = isEn && Array.isArray(c.rowsEn) && c.rowsEn.length > 0;
-      const isPlaceholderRows = Array.isArray(c.rows) && c.rows.length > 0 && c.rows.every((r) => typeof r.v === 'string' && r.v.includes('do TCT cung cấp'));
-      const keyMap = { 'Vị trí': 'Location', 'Địa chỉ': 'Address', 'Diện tích': 'Area', 'Năng lực': 'Capacity', 'Liên hệ': 'Contact' };
-      const rows = hasEnRows
-        ? c.rowsEn
-        : (isEn && isPlaceholderRows ? null : (Array.isArray(c.rows) ? (isEn ? c.rows.map((r) => ({ k: keyMap[r.k] || r.k, v: r.v })) : c.rows) : null));
-      return Object.assign(p, {
-        name: isEn ? ((c.nameEn && c.nameEn.trim()) ? c.nameEn.trim() : (p.nameEn || viName)) : viName,
-        short: (isEn && c.shortEn && c.shortEn.trim()) ? c.shortEn.trim() : (c.short || p.short),
-        region: c.region || p.region,
-        img: c.img || p.img,
-        tour: typeof c.hasTour === 'boolean' ? c.hasTour : p.tour,
-        tourUrl: c.tourUrl || p.tourUrl || null,
-        popupRows: rows
-      });
-    };
-    const all = ports.concat([hq]).map(applyPortCfg).filter(Boolean);
+    all.forEach((p) => {
+      if (p.hq) { p.mx = p.x + off * (-8) / (SCL * z); p.my = p.y + off * (-10) / (SCL * z); }
+      else { p.mx = p.x; p.my = p.y; }
+    });
+    const nonHqPorts = all.filter((p) => !p.hq);
+    const hqPorts = all.filter((p) => p.hq);
     const byId = {}; all.forEach((p) => { byId[p.id] = p; });
     all.forEach((p) => { p.lx = p.mx + (p.ax - p.x) / z; p.ly = p.my + (p.ay - p.y) / z; });
     const inView = (xx, yy) => { const a = spx(xx), b = spy(yy); return a > -16 && a < CW + 16 && b > -16 && b < CH + 16; };
     const visible = all.filter((p) => inView(p.mx, p.my));
-    const pick = (id) => () => this.setState({ sel: s.sel === id ? '' : id, open: false });
+    const openTour = (p) => {
+      if (!p || !p.tour) return false;
+      const url = (p.tourUrl && p.tourUrl.trim()) ? p.tourUrl.trim() : '';
+      if (!url) return false;
+      if (/^https?:\/\//i.test(url)) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = url;
+      }
+      return true;
+    };
+    const pick = (id) => () => {
+      const p = byId[id];
+      if (!p || !p.tour) return;
+      if (openTour(p)) return;
+      this.setState({ sel: s.sel === id ? '' : id, open: false });
+    };
+
+    const totalFacilitiesCount = nonHqPorts.reduce((sum, p) => sum + (Array.isArray(p.facilities) && p.facilities.length ? p.facilities.length : 1), 0);
 
     const pinsRaw = visible.map((p, i) => {
-      const on = p.id === s.sel;
+      const on = p.id === s.sel && !!p.tour;
+      const hasGlow = !!(p.tour || p.hq);
       const size = p.hq ? 22 : (on ? 28 : 24);
       return { name: p.name, isHq: !!p.hq, isTct: !p.hq, pick: pick(p.id),
-        btnStyle: 'position:absolute;width:40px;height:40px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (on ? 7 : (p.hq ? 6 : 4)) + ';',
-        ringStyle: 'position:absolute;width:' + (p.hq ? 26 : 28) + 'px;height:' + (p.hq ? 26 : 28) + 'px;border-radius:50%;background:' + (p.hq ? '#FFF200' : '#7CC5E4') + ';animation:' + (on ? 'tcPulse 2s' : 'tcGlow ' + (p.hq ? '3.4s' : '2.8s')) + ' ease-out infinite;animation-delay:' + ((i * 0.37) % 2.8).toFixed(2) + 's;pointer-events:none;',
-        dotStyle: 'position:relative;display:flex;align-items:center;justify-content:center;width:' + size + 'px;height:' + size + 'px;border-radius:50%;' + (p.hq ? 'background:#E31A22;border:2px solid #FFFFFF;' : 'background:transparent;border:0;') + 'box-sizing:border-box;overflow:hidden;box-shadow:0 0 12px 2px rgba(255,255,255,0.35),0 2px 6px rgba(0,27,54,0.5);' };
+        btnStyle: 'position:absolute;width:40px;height:40px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);cursor:' + (p.tour ? 'pointer' : 'default') + ';left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (on ? 7 : (hasGlow ? 6 : 4)) + ';',
+        ringStyle: hasGlow
+          ? ('position:absolute;width:' + (p.hq ? 28 : 30) + 'px;height:' + (p.hq ? 28 : 30) + 'px;border-radius:50%;background:radial-gradient(circle, rgba(56,189,248,0.95) 0%, rgba(124,197,228,0.55) 55%, rgba(56,189,248,0) 100%);box-shadow:0 0 14px 5px rgba(56,189,248,0.65);animation:' + (on ? 'tcPulse 2s' : 'tcGlow 2.4s') + ' ease-out infinite;animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's;pointer-events:none;')
+          : 'display:none;',
+        dotStyle: 'position:relative;display:flex;align-items:center;justify-content:center;width:' + size + 'px;height:' + size + 'px;border-radius:50%;' + (p.hq ? 'background:#E31A22;border:2px solid #FFFFFF;' : 'background:transparent;border:0;') + 'box-sizing:border-box;overflow:hidden;box-shadow:' + (hasGlow ? '0 0 14px 3px rgba(56,189,248,0.75),0 2px 6px rgba(0,27,54,0.5)' : '0 2px 6px rgba(0,27,54,0.45)') + ';' };
     });
-    const pins = clusterMode ? [{ name: 'Hệ thống cảng Tân Cảng – 07 cơ sở', isHq: false, isTct: false, count: '7', pick: () => this.setState({ z: 1 }),
-      btnStyle: 'position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);left:' + px(geo.catlai.x) + ';top:' + py(geo.catlai.y) + ';z-index:6;',
+    const clusterAnchor = byId.catlai || all[0] || geo.catlai;
+    const clusterCount = String(totalFacilitiesCount);
+    const pins = clusterMode ? [{ name: 'Hệ thống cảng Tân Cảng – ' + clusterCount.padStart(2, '0') + ' cơ sở', isHq: false, isTct: false, count: clusterCount, pick: () => this.setState({ z: 1 }),
+      btnStyle: 'position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);left:' + px(clusterAnchor.x) + ';top:' + py(clusterAnchor.y) + ';z-index:6;',
       ringStyle: 'position:absolute;width:28px;height:28px;border-radius:50%;background:#E31A22;animation:tcGlow 2.6s ease-out infinite;pointer-events:none;',
       dotStyle: 'position:relative;display:block;width:28px;height:28px;border-radius:50%;background:#E31A22;border:2.5px solid #FFFFFF;box-shadow:0 0 14px 3px rgba(255,255,255,0.35),0 2px 6px rgba(0,27,54,0.5);' }] : pinsRaw;
     const labels = !showLabels ? [] : visible.map((p) => {
-      const on = p.id === s.sel;
-      return { text: p.name, hasTour: !!p.tour, isHq: !!p.hq, pick: pick(p.id),
+      const on = p.id === s.sel && !!p.tour;
+      const items = Array.isArray(p.facilities) && p.facilities.length > 1 ? p.facilities : [];
+      const isMulti = items.length > 1;
+      const basePos = 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;font-weight:700;cursor:' + (p.tour ? 'pointer' : 'default') + ';z-index:' + (on ? 6 : 5) + ';border:1.5px solid ' + (on ? '#FFFFFF' : (p.tour ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.7)')) + ';background:' + (on ? '#FFFFFF' : 'rgba(0,50,102,0.86)') + ';color:' + (on ? '#00529C' : '#FFFFFF') + ';' + (on ? 'box-shadow:0 4px 14px rgba(0,27,54,0.45);' : (p.tour ? 'box-shadow:0 0 10px rgba(56,189,248,0.35);' : ''));
+      const boxShape = isMulti
+        ? 'padding:5px 9px;border-radius:9px;font-size:10.5px;'
+        : 'height:30px;padding:0 10px;border-radius:999px;font-size:11.5px;';
+      return {
+        text: p.name, hasTour: !!p.tour, isHq: !!p.hq, isMulti, isSingle: !isMulti, items,
+        pick: pick(p.id),
         dotStyle: 'display:inline-block;width:7px;height:7px;border-radius:50%;background:#E31A22;margin-right:6px;',
-        style: 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);height:32px;box-sizing:border-box;display:flex;align-items:center;padding:0 11px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:700;z-index:' + (on ? 6 : 5) + ';border:1.5px solid ' + (on ? '#FFFFFF' : 'rgba(255,255,255,0.7)') + ';background:' + (on ? '#FFFFFF' : 'rgba(0,50,102,0.82)') + ';color:' + (on ? '#00529C' : '#FFFFFF') + ';' + (on ? 'box-shadow:0 4px 14px rgba(0,27,54,0.45);' : '') };
+        itemDotStyle: 'display:inline-block;flex:none;width:4.5px;height:4.5px;border-radius:50%;background:' + (on ? '#00529C' : (p.tour ? '#38BDF8' : '#7CC5E4')) + ';',
+        style: basePos + boxShape
+      };
     });
-    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: p.id === s.sel ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
-    if (off && showLabels && !s.intro) lines.push({ x1: hq.x, y1: hq.y, x2: hq.mx, y2: hq.my, stroke: 'rgba(255,255,255,0.8)' });
+    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: (p.id === s.sel && p.tour) ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
+    if (off && showLabels && !s.intro) {
+      hqPorts.forEach((h) => { lines.push({ x1: h.x, y1: h.y, x2: h.mx, y2: h.my, stroke: 'rgba(255,255,255,0.8)' }); });
+    }
 
     let card = { show: false };
-    if (s.sel && byId[s.sel] && !clusterMode) {
+    if (s.sel && byId[s.sel] && byId[s.sel].tour && !clusterMode) {
       const p = byId[s.sel];
       const rows = (Array.isArray(p.popupRows) && p.popupRows.length)
         ? p.popupRows
         : (p.hq
           ? (isEn ? [{ k: 'Address', v: '[HQ Address – provided by SNP]' }, { k: 'Contact', v: '[Phone, email – provided by SNP]' }] : [{ k: 'Địa chỉ', v: '[Địa chỉ trụ sở – do TCT cung cấp]' }, { k: 'Liên hệ', v: '[Điện thoại, email – do TCT cung cấp]' }])
           : (isEn ? [{ k: 'Location', v: '[Port Address – provided by SNP]' }, { k: 'Area', v: '[… ha – provided by SNP]' }, { k: 'Capacity', v: '[… TEU/year – provided by SNP]' }] : [{ k: 'Vị trí', v: '[Địa chỉ cảng – do TCT cung cấp]' }, { k: 'Diện tích', v: '[… ha – do TCT cung cấp]' }, { k: 'Năng lực', v: '[… TEU/năm – do TCT cung cấp]' }]));
-      card = { show: true, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.id], rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
+      card = { show: true, img: p.img, name: p.name, tag: p.hq ? t.hqTag : (regionNames[p.region] || p.region), rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
         style: 'position:absolute;left:12px;right:12px;bottom:76px;z-index:10;box-sizing:border-box;background:#FFFFFF;color:#12304D;border-radius:18px;box-shadow:0 18px 48px rgba(0,16,38,0.5);' };
     }
     const texts = [];
@@ -147,10 +203,16 @@
     }
     const arcs = [], arcLabels = [];
     const zok = z >= 0.8 && z <= 1.8;
-    const list = all.sort((a, b) => (a.hq ? -1 : b.hq ? 1 : 0)).map((p) => {
-      const on = p.id === s.sel;
-      return { name: p.name, hasTour: !!p.tour, pick: pick(p.id),
-        rowStyle: 'width:100%;min-height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;border:1.5px solid ' + (on ? '#00529C' : '#D6E2EE') + ';background:' + (on ? '#E8F4FB' : '#FFFFFF') + ';color:#12304D;' };
+    const orderedMobile = hqPorts.concat(nonHqPorts);
+    const list = [];
+    orderedMobile.forEach((p) => {
+      const facs = Array.isArray(p.facilities) && p.facilities.length ? p.facilities : [p.name];
+      facs.forEach((fname, idx) => {
+        const hasTour = !!p.tour && idx === 0;
+        const on = p.id === s.sel && hasTour;
+        list.push({ name: fname, hasTour, pick: pick(p.id),
+          rowStyle: 'width:100%;min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;border:1.5px solid ' + (on ? '#00529C' : '#D6E2EE') + ';background:' + (on ? '#E8F4FB' : '#FFFFFF') + ';color:#12304D;' });
+      });
     });
 
     const now = new Date();
@@ -217,7 +279,7 @@
       zinDis, zoutDis,
       zinStyle: 'width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;' + (zinDis ? 'opacity:0.35;' : ''),
       zoutStyle: 'width:44px;height:44px;border:0;border-top:1px solid rgba(255,255,255,0.25);background:transparent;display:flex;align-items:center;justify-content:center;padding:0;' + (zoutDis ? 'opacity:0.35;' : ''),
-      onWheel, closeCard: () => this.setState({ sel: '' }), list, count: String(ports.length).padStart(2, '0'), tours: String(ports.filter((p) => p.tour).length).padStart(2, '0'),
+      onWheel, closeCard: () => this.setState({ sel: '' }), list, count: String(totalFacilitiesCount).padStart(2, '0'), tours: String(nonHqPorts.filter((p) => p.tour).length).padStart(2, '0'),
       night: nightv, nightStyle: s.dn ? '' : 'display:none;', routesDom, routesIntl, ships, routeLabels, airs, cities, chips,
       chipsStyle: s.open ? 'display:none;' : 'position:absolute;right:10px;top:84px;z-index:7;display:flex;flex-direction:column;gap:8px;',
       lyrOpen: s.lyr, toggleLayers: () => this.setState({ lyr: !s.lyr }), lyrIc: s.lyr ? '#00529C' : '#FFFFFF',

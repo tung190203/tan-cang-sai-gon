@@ -64,8 +64,20 @@
     <sc-for list="{{arcLabels}}" as="al" hint-placeholder-count="3"><div style="{{al.style}}">{{al.text}}</div></sc-for>
     <sc-for list="{{labels}}" as="lb" hint-placeholder-count="8">
       <button type="button" onClick="{{lb.pick}}" onMouseEnter="{{lb.enter}}" onMouseLeave="{{lb.leave}}" style="{{lb.style}}">
-        <sc-if value="{{lb.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-hq-star" width="13" height="13" viewBox="0 0 24 24" fill="#FFF200" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>
-        <sc-if value="{{lb.hasTour}}" hint-placeholder-val="{{false}}"><span style="{{lb.dotStyle}}"></span></sc-if>{{lb.text}}
+        <sc-if value="{{lb.isSingle}}" hint-placeholder-val="{{true}}">
+          <sc-if value="{{lb.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-hq-star" width="13" height="13" viewBox="0 0 24 24" fill="#FFF200" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>
+          <sc-if value="{{lb.hasTour}}" hint-placeholder-val="{{false}}"><span style="{{lb.dotStyle}}"></span></sc-if>{{lb.text}}
+        </sc-if>
+        <sc-if value="{{lb.isMulti}}" hint-placeholder-val="{{false}}">
+          <span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;">
+            <sc-for list="{{lb.items}}" as="it" hint-placeholder-count="3">
+              <span style="display:flex;align-items:center;gap:6px;line-height:1.35;">
+                <span style="{{lb.itemDotStyle}}"></span>
+                <span>{{it}}</span>
+              </span>
+            </sc-for>
+          </span>
+        </sc-if>
       </button>
     </sc-for>
     <sc-for list="{{pins}}" as="pin" hint-placeholder-count="8">
@@ -234,8 +246,20 @@
     <sc-for list="{{arcLabels}}" as="al" hint-placeholder-count="3"><div style="{{al.style}}">{{al.text}}</div></sc-for>
     <sc-for list="{{labels}}" as="lb" hint-placeholder-count="8">
       <button type="button" onClick="{{lb.pick}}" style="{{lb.style}}">
-        <sc-if value="{{lb.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-hq-star--sm" width="12" height="12" viewBox="0 0 24 24" fill="#FFF200" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>
-        <sc-if value="{{lb.hasTour}}" hint-placeholder-val="{{false}}"><span style="{{lb.dotStyle}}"></span></sc-if>{{lb.text}}
+        <sc-if value="{{lb.isSingle}}" hint-placeholder-val="{{true}}">
+          <sc-if value="{{lb.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-hq-star--sm" width="12" height="12" viewBox="0 0 24 24" fill="#FFF200" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>
+          <sc-if value="{{lb.hasTour}}" hint-placeholder-val="{{false}}"><span style="{{lb.dotStyle}}"></span></sc-if>{{lb.text}}
+        </sc-if>
+        <sc-if value="{{lb.isMulti}}" hint-placeholder-val="{{false}}">
+          <span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;">
+            <sc-for list="{{lb.items}}" as="it" hint-placeholder-count="3">
+              <span style="display:flex;align-items:center;gap:5px;line-height:1.3;">
+                <span style="{{lb.itemDotStyle}}"></span>
+                <span>{{it}}</span>
+              </span>
+            </sc-for>
+          </span>
+        </sc-if>
       </button>
     </sc-for>
     <sc-for list="{{pins}}" as="pin" hint-placeholder-count="8">
