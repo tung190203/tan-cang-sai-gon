@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Tân Cảng Sài Gòn – Bản đồ hệ thống cảng</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/assets/port-map/map.css?v=20261204">
-<script defer src="/assets/port-map/map-core.js?v=20261204"></script>
-<script defer src="/assets/port-map/map-pc.js?v=20261204"></script>
-<script defer src="/assets/port-map/map-mobile.js?v=20261204"></script>
+<link rel="stylesheet" href="/assets/port-map/map.css?v=20261204c">
+<script defer src="/assets/port-map/map-core.js?v=20261204c"></script>
+<script defer src="/assets/port-map/map-pc.js?v=20261204c"></script>
+<script defer src="/assets/port-map/map-mobile.js?v=20261204c"></script>
 <script>window.__TANCANG_CONFIG__=@json($portMapConfig ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);</script>
 </head>
 <body>
@@ -189,11 +189,6 @@
             <li class="tc-card-row"><span class="tc-card-row-k">{{r.k}}</span><strong class="tc-card-row-v">{{r.v}}</strong></li>
           </sc-for>
         </ul>
-        <div class="tc-card-actions">
-          <a class="tc-btn-primary" href="#">{{t.introBtn}}</a>
-          <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
-          <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon">{{t.comingSoon}}</span></sc-if>
-        </div>
       </div>
     </aside>
   </sc-if>
@@ -317,16 +312,11 @@
         </div>
         <button class="tc-mcard-close" type="button" onClick="{{closeCard}}" aria-label="Đóng thẻ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3C5266" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
-      <ul class="tc-mcard-rows">
+      <ul class="tc-mcard-rows" style="padding-bottom:14px;">
         <sc-for list="{{card.rows}}" as="r" hint-placeholder-count="3">
           <li class="tc-mcard-row"><span class="tc-mcard-row-k">{{r.k}}</span><strong class="tc-card-row-v">{{r.v}}</strong></li>
         </sc-for>
       </ul>
-      <div class="tc-mcard-actions">
-        <a class="tc-btn-primary tc-mbtn-primary" href="#">{{t.introBtn}}</a>
-        <sc-if value="{{card.hasTour}}" hint-placeholder-val="{{true}}"><a class="tc-btn-tour tc-mbtn-tour" href="{{card.tourUrl}}" target="{{card.tourTarget}}" rel="noopener noreferrer"><span class="tc-btn-tour-dot"></span>Tour 360°</a></sc-if>
-        <sc-if value="{{card.noTour}}" hint-placeholder-val="{{false}}"><span class="tc-btn-soon tc-mbtn-soon">{{t.comingSoon}}</span></sc-if>
-      </div>
     </aside>
   </sc-if>
 

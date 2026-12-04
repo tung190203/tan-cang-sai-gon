@@ -115,7 +115,7 @@
     const spx = (v) => (v - vx) / vw * CW, spy = (v) => (v - vy) / vh * CH;
 
     const off = 1;
-    const clusterMode = z < 0.45, showLabels = z >= 1;
+    const clusterMode = z < 0.45, showLabels = !clusterMode;
     all.forEach((p) => {
       if (p.hq) { p.mx = p.x + off * (-8) / (SCL * z); p.my = p.y + off * (-10) / (SCL * z); }
       else { p.mx = p.x; p.my = p.y; }
@@ -126,8 +126,9 @@
     all.forEach((p) => { p.lx = p.mx + (p.ax - p.x) / z; p.ly = p.my + (p.ay - p.y) / z; });
     const inView = (xx, yy) => { const a = spx(xx), b = spy(yy); return a > -16 && a < CW + 16 && b > -16 && b < CH + 16; };
     const visible = all.filter((p) => inView(p.mx, p.my));
+    const hasExtra = (p) => !!(p && (p.tour || p.hq));
     const openTour = (p) => {
-      if (!p || !p.tour) return false;
+      if (!p || !hasExtra(p)) return false;
       const url = (p.tourUrl && p.tourUrl.trim()) ? p.tourUrl.trim() : '';
       if (!url) return false;
       if (/^https?:\/\//i.test(url)) {
@@ -139,7 +140,7 @@
     };
     const pick = (id) => () => {
       const p = byId[id];
-      if (!p || !p.tour) return;
+      if (!hasExtra(p)) return;
       if (openTour(p)) return;
       this.setState({ sel: s.sel === id ? '' : id, open: false });
     };
@@ -147,11 +148,11 @@
     const totalFacilitiesCount = nonHqPorts.reduce((sum, p) => sum + (Array.isArray(p.facilities) && p.facilities.length ? p.facilities.length : 1), 0);
 
     const pinsRaw = visible.map((p, i) => {
-      const on = p.id === s.sel && !!p.tour;
-      const hasGlow = !!(p.tour || p.hq);
+      const hasGlow = hasExtra(p);
+      const on = p.id === s.sel && hasGlow;
       const size = p.hq ? 22 : (on ? 28 : 24);
       return { name: p.name, isHq: !!p.hq, isTct: !p.hq, pick: pick(p.id),
-        btnStyle: 'position:absolute;width:40px;height:40px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);cursor:' + (p.tour ? 'pointer' : 'default') + ';left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (on ? 7 : (hasGlow ? 6 : 4)) + ';',
+        btnStyle: 'position:absolute;width:40px;height:40px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);cursor:' + (hasGlow ? 'pointer' : 'default') + ';left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (on ? 7 : (hasGlow ? 6 : 4)) + ';',
         ringStyle: hasGlow
           ? ('position:absolute;width:' + (p.hq ? 28 : 30) + 'px;height:' + (p.hq ? 28 : 30) + 'px;border-radius:50%;background:radial-gradient(circle, rgba(56,189,248,0.95) 0%, rgba(124,197,228,0.55) 55%, rgba(56,189,248,0) 100%);box-shadow:0 0 14px 5px rgba(56,189,248,0.65);animation:' + (on ? 'tcPulse 2s' : 'tcGlow 2.4s') + ' ease-out infinite;animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's;pointer-events:none;')
           : 'display:none;',
@@ -164,10 +165,11 @@
       ringStyle: 'position:absolute;width:28px;height:28px;border-radius:50%;background:#E31A22;animation:tcGlow 2.6s ease-out infinite;pointer-events:none;',
       dotStyle: 'position:relative;display:block;width:28px;height:28px;border-radius:50%;background:#E31A22;border:2.5px solid #FFFFFF;box-shadow:0 0 14px 3px rgba(255,255,255,0.35),0 2px 6px rgba(0,27,54,0.5);' }] : pinsRaw;
     const labels = !showLabels ? [] : visible.map((p) => {
-      const on = p.id === s.sel && !!p.tour;
+      const hasGlow = hasExtra(p);
+      const on = p.id === s.sel && hasGlow;
       const items = Array.isArray(p.facilities) && p.facilities.length > 1 ? p.facilities : [];
       const isMulti = items.length > 1;
-      const basePos = 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;font-weight:700;cursor:' + (p.tour ? 'pointer' : 'default') + ';z-index:' + (on ? 6 : 5) + ';border:1.5px solid ' + (on ? '#FFFFFF' : (p.tour ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.7)')) + ';background:' + (on ? '#FFFFFF' : 'rgba(0,50,102,0.86)') + ';color:' + (on ? '#00529C' : '#FFFFFF') + ';' + (on ? 'box-shadow:0 4px 14px rgba(0,27,54,0.45);' : (p.tour ? 'box-shadow:0 0 10px rgba(56,189,248,0.35);' : ''));
+      const basePos = 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;font-weight:700;cursor:' + (hasGlow ? 'pointer' : 'default') + ';z-index:' + (on ? 6 : 5) + ';border:1.5px solid ' + (on ? '#FFFFFF' : (hasGlow ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.7)')) + ';background:' + (on ? '#FFFFFF' : 'rgba(0,50,102,0.86)') + ';color:' + (on ? '#00529C' : '#FFFFFF') + ';' + (on ? 'box-shadow:0 4px 14px rgba(0,27,54,0.45);' : (hasGlow ? 'box-shadow:0 0 10px rgba(56,189,248,0.35);' : ''));
       const boxShape = isMulti
         ? 'padding:5px 9px;border-radius:9px;font-size:10.5px;'
         : 'height:30px;padding:0 10px;border-radius:999px;font-size:11.5px;';
@@ -175,24 +177,27 @@
         text: p.name, hasTour: !!p.tour, isHq: !!p.hq, isMulti, isSingle: !isMulti, items,
         pick: pick(p.id),
         dotStyle: 'display:inline-block;width:7px;height:7px;border-radius:50%;background:#E31A22;margin-right:6px;',
-        itemDotStyle: 'display:inline-block;flex:none;width:4.5px;height:4.5px;border-radius:50%;background:' + (on ? '#00529C' : (p.tour ? '#38BDF8' : '#7CC5E4')) + ';',
+        itemDotStyle: 'display:inline-block;flex:none;width:4.5px;height:4.5px;border-radius:50%;background:' + (on ? '#00529C' : (hasGlow ? '#38BDF8' : '#7CC5E4')) + ';',
         style: basePos + boxShape
       };
     });
-    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: (p.id === s.sel && p.tour) ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
+    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: (p.id === s.sel && hasExtra(p)) ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
     if (off && showLabels && !s.intro) {
       hqPorts.forEach((h) => { lines.push({ x1: h.x, y1: h.y, x2: h.mx, y2: h.my, stroke: 'rgba(255,255,255,0.8)' }); });
     }
 
     let card = { show: false };
-    if (s.sel && byId[s.sel] && byId[s.sel].tour && !clusterMode) {
+    if (s.sel && hasExtra(byId[s.sel]) && !clusterMode) {
       const p = byId[s.sel];
       const rows = (Array.isArray(p.popupRows) && p.popupRows.length)
         ? p.popupRows
         : (p.hq
           ? (isEn ? [{ k: 'Address', v: '[HQ Address – provided by SNP]' }, { k: 'Contact', v: '[Phone, email – provided by SNP]' }] : [{ k: 'Địa chỉ', v: '[Địa chỉ trụ sở – do TCT cung cấp]' }, { k: 'Liên hệ', v: '[Điện thoại, email – do TCT cung cấp]' }])
           : (isEn ? [{ k: 'Location', v: '[Port Address – provided by SNP]' }, { k: 'Area', v: '[… ha – provided by SNP]' }, { k: 'Capacity', v: '[… TEU/year – provided by SNP]' }] : [{ k: 'Vị trí', v: '[Địa chỉ cảng – do TCT cung cấp]' }, { k: 'Diện tích', v: '[… ha – do TCT cung cấp]' }, { k: 'Năng lực', v: '[… TEU/năm – do TCT cung cấp]' }]));
-      card = { show: true, img: p.img, name: p.name, tag: p.hq ? t.hqTag : (regionNames[p.region] || p.region), rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
+      const cardName = (p.id === 'tcit' && /cụm cảng|cluster/i.test(p.name || ''))
+        ? (isEn ? 'Tan Cang - Cai Mep International Terminal (TCIT)' : 'Cảng Quốc tế Tân Cảng - Cái Mép (TCIT)')
+        : p.name;
+      card = { show: true, img: p.img, name: cardName, tag: p.hq ? t.hqTag : (regionNames[p.region] || p.region), rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
         style: 'position:absolute;left:12px;right:12px;bottom:76px;z-index:10;box-sizing:border-box;background:#FFFFFF;color:#12304D;border-radius:18px;box-shadow:0 18px 48px rgba(0,16,38,0.5);' };
     }
     const texts = [];

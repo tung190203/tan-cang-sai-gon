@@ -115,7 +115,7 @@
     const spx = (v) => (v - vx) / vw * CW, spy = (v) => (v - vy) / vh * CH;
 
     const off = 1;
-    const clusterMode = z < 0.45, showLabels = z >= 1;
+    const clusterMode = z < 0.45, showLabels = !clusterMode;
     all.forEach((p) => {
       if (p.hq) { p.mx = p.x + off * (-9) / (SC * z); p.my = p.y + off * (-11) / (SC * z); }
       else { p.mx = p.x; p.my = p.y; }
@@ -129,10 +129,11 @@
     const visible = all.filter((p) => inView(p.mx, p.my));
     const s2 = this.state;
     const act = s.hover || s.sel;
-    const enter = (id) => () => { if (byId[id] && byId[id].tour) this.setState({ hover: id }); };
+    const hasExtra = (p) => !!(p && (p.tour || p.hq));
+    const enter = (id) => () => { if (hasExtra(byId[id])) this.setState({ hover: id }); };
     const leave = () => { if (this.state.hover) this.setState({ hover: '' }); };
     const openTour = (p) => {
-      if (!p || !p.tour) return false;
+      if (!p || !hasExtra(p)) return false;
       const url = (p.tourUrl && p.tourUrl.trim()) ? p.tourUrl.trim() : '';
       if (!url) return false;
       if (/^https?:\/\//i.test(url)) {
@@ -144,7 +145,7 @@
     };
     const pick = (id) => () => {
       const p = byId[id];
-      if (!p || !p.tour) return;
+      if (!hasExtra(p)) return;
       if (openTour(p)) return;
       this.setState({ sel: s.sel === id ? '' : id });
     };
@@ -152,11 +153,11 @@
     const totalFacilitiesCount = nonHqPorts.reduce((sum, p) => sum + (Array.isArray(p.facilities) && p.facilities.length ? p.facilities.length : 1), 0);
 
     const pinsRaw = visible.map((p, i) => {
-      const on = p.id === s.sel, hot = p.id === act && !!p.tour;
-      const hasGlow = !!(p.tour || p.hq);
+      const hasGlow = hasExtra(p);
+      const on = p.id === s.sel && hasGlow, hot = p.id === act && hasGlow;
       const size = p.hq ? 26 : (on ? 32 : 28);
       return { name: p.name, isHq: !!p.hq, isTct: !p.hq, pick: pick(p.id), enter: enter(p.id), leave: leave,
-        btnStyle: 'position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);cursor:' + (p.tour ? 'pointer' : 'default') + ';left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (hot ? 7 : (hasGlow ? 6 : 4)) + ';',
+        btnStyle: 'position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);cursor:' + (hasGlow ? 'pointer' : 'default') + ';left:' + px(p.mx) + ';top:' + py(p.my) + ';z-index:' + (hot ? 7 : (hasGlow ? 6 : 4)) + ';',
         ringStyle: hasGlow
           ? ('position:absolute;width:' + (p.hq ? 34 : 36) + 'px;height:' + (p.hq ? 34 : 36) + 'px;border-radius:50%;background:radial-gradient(circle, rgba(56,189,248,0.95) 0%, rgba(124,197,228,0.55) 55%, rgba(56,189,248,0) 100%);box-shadow:0 0 18px 6px rgba(56,189,248,0.65);animation:' + (on ? 'tcPulse 2s' : 'tcGlow 2.4s') + ' ease-out infinite;animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's;pointer-events:none;')
           : 'display:none;',
@@ -169,10 +170,11 @@
       ringStyle: 'position:absolute;width:30px;height:30px;border-radius:50%;background:#E31A22;animation:tcGlow 2.6s ease-out infinite;pointer-events:none;',
       dotStyle: 'position:relative;display:block;width:30px;height:30px;border-radius:50%;background:#E31A22;border:3px solid #FFFFFF;box-shadow:0 0 16px 4px rgba(255,255,255,0.35),0 2px 8px rgba(0,27,54,0.5);' }] : pinsRaw;
     const labels = !showLabels ? [] : visible.map((p) => {
-      const hot = p.id === act && !!p.tour;
+      const hasGlow = hasExtra(p);
+      const hot = p.id === act && hasGlow;
       const items = Array.isArray(p.facilities) && p.facilities.length > 1 ? p.facilities : [];
       const isMulti = items.length > 1;
-      const basePos = 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;font-weight:700;cursor:' + (p.tour ? 'pointer' : 'default') + ';z-index:' + (hot ? 6 : 5) + ';border:1.5px solid ' + (hot ? '#FFFFFF' : (p.tour ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.7)')) + ';background:' + (hot ? '#FFFFFF' : 'rgba(0,52,102,0.86)') + ';color:' + (hot ? '#00529C' : '#FFFFFF') + ';' + (hot ? 'box-shadow:0 6px 18px rgba(0,27,54,0.45);' : (p.tour ? 'box-shadow:0 0 12px rgba(56,189,248,0.35);' : ''));
+      const basePos = 'position:absolute;left:' + px(p.lx) + ';top:' + py(p.ly) + ';transform:translate(' + (p.side === 'w' ? '-100%' : '0') + ',-50%);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;font-weight:700;cursor:' + (hasGlow ? 'pointer' : 'default') + ';z-index:' + (hot ? 6 : 5) + ';border:1.5px solid ' + (hot ? '#FFFFFF' : (hasGlow ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.7)')) + ';background:' + (hot ? '#FFFFFF' : 'rgba(0,52,102,0.86)') + ';color:' + (hot ? '#00529C' : '#FFFFFF') + ';' + (hot ? 'box-shadow:0 6px 18px rgba(0,27,54,0.45);' : (hasGlow ? 'box-shadow:0 0 12px rgba(56,189,248,0.35);' : ''));
       const boxShape = isMulti
         ? 'padding:6px 11px;border-radius:10px;font-size:11px;'
         : 'height:32px;padding:0 13px;border-radius:999px;font-size:12px;';
@@ -180,18 +182,18 @@
         text: p.name, hasTour: !!p.tour, isHq: !!p.hq, isMulti, isSingle: !isMulti, items,
         pick: pick(p.id), enter: enter(p.id), leave: leave,
         dotStyle: 'display:inline-block;width:8px;height:8px;border-radius:50%;background:#E31A22;margin-right:7px;',
-        itemDotStyle: 'display:inline-block;flex:none;width:5px;height:5px;border-radius:50%;background:' + (hot ? '#00529C' : (p.tour ? '#38BDF8' : '#7CC5E4')) + ';',
+        itemDotStyle: 'display:inline-block;flex:none;width:5px;height:5px;border-radius:50%;background:' + (hot ? '#00529C' : (hasGlow ? '#38BDF8' : '#7CC5E4')) + ';',
         style: basePos + boxShape
       };
     });
-    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: (p.id === act && p.tour) ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
+    const lines = (!showLabels || s.intro) ? [] : visible.map((p) => ({ x1: p.mx, y1: p.my, x2: p.lx, y2: p.ly, stroke: (p.id === act && hasExtra(p)) ? '#FFFFFF' : 'rgba(255,255,255,0.55)' }));
     if (off && showLabels && !s.intro) {
       hqPorts.forEach((h) => { lines.push({ x1: h.x, y1: h.y, x2: h.mx, y2: h.my, stroke: 'rgba(255,255,255,0.8)' }); });
     }
 
-    // ---- thẻ cảng: chỉ hiển thị extra description box cho các cơ sở có VR tour ----
+    // ---- thẻ cảng: hiển thị extra description box cho Cát Lái, TCIT và Trụ sở chính ----
     let card = { show: false };
-    if (act && byId[act] && byId[act].tour && !clusterMode) {
+    if (act && hasExtra(byId[act]) && !clusterMode) {
       const p = byId[act], pinned = act === s.sel;
       const lxp = spx(p.lx), lyp = spy(p.ly), w = Math.max(96, p.short.length * 7.6 + 50);
       const cardH = 396;
@@ -203,7 +205,10 @@
         : (p.hq
           ? (isEn ? [{ k: 'Address', v: '[HQ Address – provided by SNP]' }, { k: 'Contact', v: '[Phone, email – provided by SNP]' }] : [{ k: 'Địa chỉ', v: '[Địa chỉ trụ sở – do TCT cung cấp]' }, { k: 'Liên hệ', v: '[Điện thoại, email – do TCT cung cấp]' }])
           : (isEn ? [{ k: 'Location', v: '[Port Address – provided by SNP]' }, { k: 'Area', v: '[… ha – provided by SNP]' }, { k: 'Capacity', v: '[… TEU/year – provided by SNP]' }] : [{ k: 'Vị trí', v: '[Địa chỉ cảng – do TCT cung cấp]' }, { k: 'Diện tích', v: '[… ha – do TCT cung cấp]' }, { k: 'Năng lực', v: '[… TEU/năm – do TCT cung cấp]' }]));
-      card = { show: true, pinned, img: p.img, name: p.name, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
+      const cardName = (p.id === 'tcit' && /cụm cảng|cluster/i.test(p.name || ''))
+        ? (isEn ? 'Tan Cang - Cai Mep International Terminal (TCIT)' : 'Cảng Quốc tế Tân Cảng - Cái Mép (TCIT)')
+        : p.name;
+      card = { show: true, pinned, img: p.img, name: cardName, tag: p.hq ? t.hqTag : regionNames[p.region], rows, hasTour: !!p.tour, noTour: !p.tour, tourUrl: p.tourUrl || '#', tourTarget: p.tourUrl ? '_blank' : '_self',
         style: 'position:absolute;left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;z-index:10;width:300px;background:#FFFFFF;color:#12304D;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px rgba(0,16,38,0.45);' };
     }
 
