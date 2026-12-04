@@ -134,11 +134,8 @@
       const nowMs = Date.now();
       if (this._lastJump && (nowMs - this._lastJump) < 400) return true;
       this._lastJump = nowMs;
-      if (/^https?:\/\//i.test(url)) {
-        const w = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!w) window.location.href = url;
-      } else {
-        window.location.href = url;
+      if (/^https?:\/\//i.test(url) || url.startsWith('/')) {
+        window.open(url, '_blank', 'noopener,noreferrer');
       }
       return true;
     };
