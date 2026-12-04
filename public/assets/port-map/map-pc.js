@@ -130,14 +130,18 @@
     const s2 = this.state;
     const act = s.hover || s.sel;
     const hasExtra = (p) => !!(p && (p.tour || p.hq));
-    const enter = (id) => () => { if (hasExtra(byId[id])) this.setState({ hover: id }); };
+    const enter = (id) => () => { if (this.state.hover !== id && hasExtra(byId[id])) this.setState({ hover: id }); };
     const leave = () => { if (this.state.hover) this.setState({ hover: '' }); };
     const openTour = (p) => {
-      if (!p || !hasExtra(p)) return false;
+      if (!p) return false;
       const url = (p.tourUrl && p.tourUrl.trim()) ? p.tourUrl.trim() : '';
       if (!url) return false;
+      const nowMs = Date.now();
+      if (this._lastJump && (nowMs - this._lastJump) < 400) return true;
+      this._lastJump = nowMs;
       if (/^https?:\/\//i.test(url)) {
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const w = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!w) window.location.href = url;
       } else {
         window.location.href = url;
       }
@@ -145,8 +149,9 @@
     };
     const pick = (id) => () => {
       const p = byId[id];
-      if (!hasExtra(p)) return;
+      if (!p) return;
       if (openTour(p)) return;
+      if (!hasExtra(p)) return;
       this.setState({ sel: s.sel === id ? '' : id });
     };
 
@@ -161,7 +166,7 @@
         ringStyle: hasGlow
           ? ('position:absolute;width:' + (p.hq ? 34 : 36) + 'px;height:' + (p.hq ? 34 : 36) + 'px;border-radius:50%;background:radial-gradient(circle, rgba(56,189,248,0.95) 0%, rgba(124,197,228,0.55) 55%, rgba(56,189,248,0) 100%);box-shadow:0 0 18px 6px rgba(56,189,248,0.65);animation:' + (on ? 'tcPulse 2s' : 'tcGlow 2.4s') + ' ease-out infinite;animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's;pointer-events:none;')
           : 'display:none;',
-        dotStyle: 'position:relative;display:flex;align-items:center;justify-content:center;width:' + size + 'px;height:' + size + 'px;border-radius:50%;' + (p.hq ? 'background:#E31A22;border:2px solid #FFFFFF;' : 'background:transparent;border:0;') + 'box-sizing:border-box;overflow:hidden;box-shadow:' + (hasGlow ? '0 0 16px 4px rgba(56,189,248,0.75),0 2px 8px rgba(0,27,54,0.5)' : '0 2px 6px rgba(0,27,54,0.45)') + ';' };
+        dotStyle: 'position:relative;display:flex;align-items:center;justify-content:center;pointer-events:none;width:' + size + 'px;height:' + size + 'px;border-radius:50%;' + (p.hq ? 'background:#E31A22;border:2px solid #FFFFFF;' : 'background:transparent;border:0;') + 'box-sizing:border-box;overflow:hidden;box-shadow:' + (hasGlow ? '0 0 16px 4px rgba(56,189,248,0.75),0 2px 8px rgba(0,27,54,0.5)' : '0 2px 6px rgba(0,27,54,0.45)') + ';' };
     });
     const clusterAnchor = byId.catlai || all[0] || geo.catlai;
     const clusterCount = String(totalFacilitiesCount);

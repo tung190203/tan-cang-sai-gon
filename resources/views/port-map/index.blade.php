@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Tân Cảng Sài Gòn – Bản đồ hệ thống cảng</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/assets/port-map/map.css?v=20261204c">
-<script defer src="/assets/port-map/map-core.js?v=20261204c"></script>
-<script defer src="/assets/port-map/map-pc.js?v=20261204c"></script>
-<script defer src="/assets/port-map/map-mobile.js?v=20261204c"></script>
+<link rel="stylesheet" href="/assets/port-map/map.css?v=20261204e">
+<script defer src="/assets/port-map/map-core.js?v=20261204e"></script>
+<script defer src="/assets/port-map/map-pc.js?v=20261204e"></script>
+<script defer src="/assets/port-map/map-mobile.js?v=20261204e"></script>
 <script>window.__TANCANG_CONFIG__=@json($portMapConfig ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);</script>
 </head>
 <body>
