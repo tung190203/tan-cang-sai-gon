@@ -170,7 +170,7 @@
 
                         <div style="background: linear-gradient(180deg, #003b73 0%, #002347 100%); border-radius: 8px; overflow: hidden; border: 1px solid #004e92;">
                             <svg id="cms-map-picker" viewBox="40 50 480 730" style="width: 100%; height: 420px; display: block; cursor: crosshair; user-select: none;">
-                                <use href="#tc-vn" fill="#e6f2fa" stroke="#7CC5E4" stroke-width="1.4" stroke-linejoin="round"></use>
+                                <g id="cms-map-vn"></g>
                                 <g id="cms-map-others"></g>
                                 <line id="cms-map-line" x1="0" y1="0" x2="0" y2="0" stroke="#FFF200" stroke-width="1.6" stroke-dasharray="4 3"></line>
                                 <circle id="cms-map-ring" cx="0" cy="0" r="11" fill="#E31A22" fill-opacity="0.3"></circle>
@@ -350,11 +350,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const svg = document.getElementById('cms-map-picker');
+    const vnGroup = document.getElementById('cms-map-vn');
     const pin = document.getElementById('cms-map-pin');
     const ring = document.getElementById('cms-map-ring');
     const line = document.getElementById('cms-map-line');
     const label = document.getElementById('cms-map-label');
     const othersGroup = document.getElementById('cms-map-others');
+
+    // Clone Vietnam SVG path directly into picker so <base href> in backend layout does not break <use href="#tc-vn">
+    const vnSource = document.getElementById('tc-vn');
+    if (vnGroup && vnSource) {
+        const vnClone = vnSource.cloneNode(true);
+        vnClone.removeAttribute('id');
+        vnClone.setAttribute('fill', '#e6f2fa');
+        vnClone.setAttribute('stroke', '#7CC5E4');
+        vnClone.setAttribute('stroke-width', '1.4');
+        vnClone.setAttribute('stroke-linejoin', 'round');
+        vnGroup.appendChild(vnClone);
+    }
 
     const latInput = document.getElementById('lat');
     const lngInput = document.getElementById('lng');
@@ -386,8 +399,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const renderPreview = () => {
-        const lat = parseFloat(latInput.value);
-        const lng = parseFloat(lngInput.value);
+        const lat = parseFloat(String(latInput.value || '').replace(',', '.'));
+        const lng = parseFloat(String(lngInput.value || '').replace(',', '.'));
         if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
         const pt = project(lng, lat);

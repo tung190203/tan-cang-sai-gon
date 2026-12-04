@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Tân Cảng Sài Gòn – Bản đồ hệ thống cảng</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/assets/port-map/map.css">
-<script defer src="/assets/port-map/map-core.js"></script>
-<script defer src="/assets/port-map/map-pc.js"></script>
-<script defer src="/assets/port-map/map-mobile.js"></script>
+<link rel="stylesheet" href="/assets/port-map/map.css?v=20261204">
+<script defer src="/assets/port-map/map-core.js?v=20261204"></script>
+<script defer src="/assets/port-map/map-pc.js?v=20261204"></script>
+<script defer src="/assets/port-map/map-mobile.js?v=20261204"></script>
 <script>window.__TANCANG_CONFIG__=@json($portMapConfig ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);</script>
 </head>
 <body>
@@ -63,7 +63,7 @@
     <sc-for list="{{texts}}" as="tx" hint-placeholder-count="3"><div aria-hidden="true" style="{{tx.style}}">{{tx.t1}}<sc-if value="{{tx.t2}}" hint-placeholder-val="{{false}}"><span class="tc-sublabel">{{tx.t2}}</span></sc-if></div></sc-for>
     <sc-for list="{{arcLabels}}" as="al" hint-placeholder-count="3"><div style="{{al.style}}">{{al.text}}</div></sc-for>
     <sc-for list="{{labels}}" as="lb" hint-placeholder-count="8">
-      <button type="button" onClick="{{lb.pick}}" onMouseEnter="{{lb.enter}}" onMouseLeave="{{lb.leave}}" style="{{lb.style}}">
+      <button type="button" onClick="{{lb.pick}}" onDblClick="{{lb.pick}}" onMouseEnter="{{lb.enter}}" onMouseLeave="{{lb.leave}}" style="{{lb.style}}">
         <sc-if value="{{lb.isSingle}}" hint-placeholder-val="{{true}}">
           <sc-if value="{{lb.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-hq-star" width="13" height="13" viewBox="0 0 24 24" fill="#FFF200" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>
           <sc-if value="{{lb.hasTour}}" hint-placeholder-val="{{false}}"><span style="{{lb.dotStyle}}"></span></sc-if>{{lb.text}}
@@ -81,7 +81,7 @@
       </button>
     </sc-for>
     <sc-for list="{{pins}}" as="pin" hint-placeholder-count="8">
-      <button type="button" aria-label="{{pin.name}}" onClick="{{pin.pick}}" onMouseEnter="{{pin.enter}}" onMouseLeave="{{pin.leave}}" style="{{pin.btnStyle}}">
+      <button type="button" aria-label="{{pin.name}}" onClick="{{pin.pick}}" onDblClick="{{pin.pick}}" onMouseEnter="{{pin.enter}}" onMouseLeave="{{pin.leave}}" style="{{pin.btnStyle}}">
         <span class="tcGlow" style="{{pin.ringStyle}}"></span><span style="{{pin.dotStyle}}"><sc-if value="{{pin.isTct}}" hint-placeholder-val="{{false}}"><svg class="tc-pin-svg" viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#FFFFFF" stroke="#00529C" stroke-width="2"></circle><path d="M5 19c4-3 8-3 11 0s7 3 11 0" fill="none" stroke="#E31A22" stroke-width="2" stroke-linecap="round"></path><text x="16" y="15.5" text-anchor="middle" font-family="'SVN-Century Gothic','Century Gothic',sans-serif" font-size="9.5" font-weight="800" fill="#00529C" letter-spacing="0.4">TCT</text></svg><sc-if value="{{hasPinImg}}" hint-placeholder-val="{{false}}"><img class="tc-pin-img" src="/images/tct-pin-logo.png" alt="" aria-hidden="true"></sc-if></sc-if></span>
         <sc-if value="{{pin.count}}" hint-placeholder-val="{{false}}"><span class="tc-pin-count">{{pin.count}}</span></sc-if>
         <sc-if value="{{pin.isHq}}" hint-placeholder-val="{{false}}"><svg class="tc-pin-hq-icon" width="15" height="15" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"></path></svg></sc-if>

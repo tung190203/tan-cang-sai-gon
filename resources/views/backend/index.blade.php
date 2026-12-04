@@ -104,6 +104,7 @@
 
     @yield('script')
     @yield('bottom')
+    @stack('scripts')
 
 </body>
 
