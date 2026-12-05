@@ -177,8 +177,7 @@
   <sc-if value="{{card.show}}" hint-placeholder-val="{{true}}">
     <aside aria-live="polite" style="{{card.style}}">
       <div class="tc-card-hero">
-        <img class="tc-card-hero-img" src="{{card.img}}" alt="Ảnh minh hoạ cảng">
-        <span class="tc-card-illu">{{t.illu}}</span>
+        <img class="tc-card-hero-img" src="{{card.img}}" alt="Ảnh cảng">
         <sc-if value="{{card.pinned}}" hint-placeholder-val="{{true}}"><button class="tc-card-close" type="button" onClick="{{closeCard}}" aria-label="Đóng thẻ"><span class="tc-card-close-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></button></sc-if>
       </div>
       <div class="tc-card-body">
